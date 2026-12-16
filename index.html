@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karachat - Buy & Sell Uganda, Kenya, South Sudan</title>
+<style>
+body{font-family:Arial;margin:0;background:#f0f2f5}
+.header{background:#075E54;color:white;padding:15px;text-align:center}
+.header h1{margin:0} .header p{margin:2px}
+.card{background:white;margin:10px;padding:15px;border-radius:10px}
+button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.green{background:#25D366} .blue{background:#0088cc;color:white} .dark{background:#075E54;color:white}
+input,select{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:8px}
+video{width:100%;border-radius:10px;background:#000}
+</style>
+</head>
+<body>
+<div class="header"><h1>💬 KARACHAT</h1><p>Uganda • Kenya • South Sudan</p><p>MTN MoMo | Airtel Money | M-Pesa | Live Voice & Video</p></div>
+
+<div class="card">
+<h3>1. Choose Your Country</h3>
+<select id="country" onchange="setCountry()">
+<option value="UG">🇺🇬 Uganda - UGX</option>
+<option value="KE">🇰🇪 Kenya - KES</option>
+<option value="SS">🇸🇸 South Sudan - SSP</option>
+</select>
+<p id="payInfo">Payment: MTN MoMo + Airtel Money Uganda</p>
+</div>
+
+<div class="card">
+<h3>2. Market - Buy & Sell</h3>
+<input id="item" placeholder="What are you selling? e.g. Goat - White - 350,000">
+<input id="price" placeholder="Price e.g. 350000">
+<button class="green" onclick="postItem()">📢 Post To Market</button>
+<div id="market"></div>
+</div>
+
+<div class="card">
+<h3>3. Live Voice & Video Chat</h3>
+<video id="myVideo" autoplay muted playsinline></video>
+<button class="blue" onclick="startVideo()">📹 Start Live Video - Show Your Goat</button>
+<button class="dark" onclick="startVoice()">🎤 Start Live Voice Call</button>
+<button onclick="stopCall()">❌ End Call</button>
+<p>Video is peer-to-peer. No recording. Private.</p>
+</div>
+
+<div class="card">
+<h3>4. Pay Safely - Safe Trade (Escrow)</h3>
+<p>Buyer pays to Karachat, Karachat holds money, Seller delivers, Buyer confirms, Karachat sends money to seller minus 5%.</p>
+<select id="payMethod"><option>MTN MoMo</option><option>Airtel Money</option><option>M-Pesa (Kenya)</option></select>
+<input id="phone" placeholder="Buyer Phone e.g. 0771234567">
+<input id="amount" placeholder="Amount e.g. 350000">
+<button class="green" onclick="payNow()">💰 Pay Now With <span id="payBtn">MTN MoMo</span></button>
+<p id="payResult"></p>
+</div>
+
+<div class="card">
+<h3>5. Admin Only</h3>
+<input type="password" id="adminPass" placeholder="Admin Password">
+<button class="dark" onclick="adminLogin()">🔐 Open Admin Dashboard</button>
+<p id="adminArea"></p>
+</div>
+
+<script>
+let stream=null;
+function setCountry(){
+  let c=document.getElementById('country').value;
+  let info=document.getElementById('payInfo');
+  let pm=document.getElementById('payMethod');
+  if(c=='UG'){info.innerText='Payment: MTN MoMo + Airtel Money Uganda - Currency: UGX'; pm.innerHTML='<option>MTN MoMo</option><option>Airtel Money</option>';}
+  if(c=='KE'){info.innerText='Payment: M-Pesa + Airtel Money Kenya - Currency: KES'; pm.innerHTML='<option>M-Pesa (Kenya)</option><option>Airtel Money</option>';}
+  if(c=='SS'){info.innerText='Payment: MTN MoMo + Airtel Money South Sudan - Currency: SSP'; pm.innerHTML='<option>MTN MoMo</option><option>Airtel Money</option>';}
+}
+function postItem(){
+  let i=document.getElementById('item').value; let p=document.getElementById('price').value;
+  if(!i||!p){alert('Write item and price');return;}
+  document.getElementById('market').innerHTML+='<div style="border:1px solid #ddd;padding:10px;margin:5px;border-radius:8px"><b>'+i+'</b><br>Price: '+p+'<br><button onclick="alert(\'Calling seller... Voice/Video starting\')">📞 Call Seller</button> <button onclick="alert(\'Buy request sent. Pay with MoMo/Airtel/M-Pesa to confirm\')">Buy Now</button></div>';
+}
+async function startVideo(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('myVideo').srcObject=stream; alert('Live Video Started - Show your goat');}catch(e){alert('Allow camera & mic to start video: '+e.message)}
+}
+async function startVoice(){
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true}); alert('Live Voice Call Started - Talk now');}catch(e){alert('Allow mic: '+e.message)}
+}
+function stopCall(){if(stream){stream.getTracks().forEach(t=>t.stop());} document.getElementById('myVideo').srcObject=null; alert('Call Ended');}
+function payNow(){
+  let amt=document.getElementById('amount').value; let ph=document.getElementById('phone').value; let m=document.getElementById('payMethod').value;
+  if(!amt||!ph){alert('Enter phone and amount');return;}
+  document.getElementById('payResult').innerText='Payment request sent to '+ph+' for '+amt+' via '+m+'. Karachat is holding money safely (Escrow). Seller will deliver, then you confirm.';
+  alert('In real app, this will trigger MTN/Airtel/M-Pesa prompt on phone to enter PIN. For now demo mode.');
+}
+function adminLogin(){
+  // Admin password is verified on server in real app. This is demo gate.
+  let p=document.getElementById('adminPass').value;
+  if(p.length<4){alert('Enter admin password');return;}
+  document.getElementById('adminArea').innerHTML='<b>Admin Dashboard (Private)</b><br>Total Users: 0<br>Total Sales Today: 0<br>Your Commission (5%): Private - Only You See This<br><br>Payment Tills:<br>MTN Till: [Add after you get from MTN]<br>Airtel Till: [Add after you get from Airtel]<br><br>To connect real MoMo, add your Till numbers in GitHub Settings > Secrets.';
+}
+</script>
+</body>
+</html>
